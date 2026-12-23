@@ -20,6 +20,8 @@ extern "C"
 // Constants defined in the message
 
 // Include directives for member types
+// Member 'stamp'
+#include "builtin_interfaces/msg/detail/time__struct.h"
 // Member 'transition'
 #include "lifecycle_msgs/msg/detail/transition__struct.h"
 // Member 'start_state'
@@ -32,7 +34,7 @@ extern "C"
  */
 typedef struct lifecycle_msgs__msg__TransitionEvent
 {
-  uint64_t timestamp;
+  builtin_interfaces__msg__Time stamp;
   /// The id and label of this transition event.
   lifecycle_msgs__msg__Transition transition;
   /// The starting state from which this event transitioned.

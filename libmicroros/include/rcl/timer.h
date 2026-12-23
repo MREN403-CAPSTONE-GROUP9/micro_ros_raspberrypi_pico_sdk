@@ -70,8 +70,10 @@ typedef struct rcl_timer_call_info_s
  * Therefore the second argument given is the time since the previous callback
  * was called, because that information is no longer accessible via the timer.
  * The time since the last callback call is given in nanoseconds.
+ *
+ * The third argument allows for type erased data to be passed into the timer callback.
  */
-typedef void (* rcl_timer_callback_t)(rcl_timer_t *, int64_t);
+typedef void (* rcl_timer_callback_t)(rcl_timer_t *, int64_t, uintptr_t);
 
 /// Return a zero initialized timer.
 RCL_PUBLIC
@@ -509,6 +511,29 @@ RCL_WARN_UNUSED
 rcl_timer_callback_t
 rcl_timer_get_callback(const rcl_timer_t * timer);
 
+/// Return the current timer callback data.
+/**
+ * This function can fail, and therefore return `NULL`, if:
+ *   - timer is `NULL`
+ *   - timer has not been initialized (the implementation is invalid)
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | No
+ * Thread-Safe        | Yes
+ * Uses Atomics       | Yes
+ * Lock-Free          | Yes [1]
+ * <i>[1] if `atomic_is_lock_free()` returns true for `atomic_int_least64_t`</i>
+ *
+ * \param[in] timer handle to the timer from the callback data that should be returned
+ * \return pointer to the callback data, or `NULL` if an error occurred
+ */
+RCL_PUBLIC
+RCL_WARN_UNUSED
+uintptr_t
+rcl_timer_get_callback_data(const rcl_timer_t * timer);
+
 /// Exchange the current timer callback and return the current callback.
 /**
  * This function can fail, and therefore return `NULL`, if:
@@ -535,6 +560,34 @@ RCL_PUBLIC
 RCL_WARN_UNUSED
 rcl_timer_callback_t
 rcl_timer_exchange_callback(rcl_timer_t * timer, const rcl_timer_callback_t new_callback);
+
+/// Set the type erased data that the timer callback will be called with.
+/**
+ * This function can fail, and therefore return `NULL`, if:
+ *   - timer is `NULL`
+ *   - timer has not been initialized (the implementation is invalid)
+ *
+ * This function can set callback to `NULL`, in which case the callback is
+ * ignored when rcl_timer_call is called.
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | No
+ * Thread-Safe        | Yes
+ * Uses Atomics       | Yes
+ * Lock-Free          | Yes
+ *
+ * \param[inout] timer handle to the timer from the callback should be exchanged
+ * \param[in] data pointer to user data to be passed into the callback
+ * \return #RCL_RET_OK if the data was set successfully, or
+ * \return #RCL_RET_INVALID_ARGUMENT if any arguments are invalid, or
+ * \return #RCL_RET_TIMER_INVALID if the timer is invalid. */
+RCL_PUBLIC
+RCL_WARN_UNUSED
+uintptr_t
+rcl_timer_exchange_callback_data(rcl_timer_t * timer, uintptr_t data);
+
 
 /// Cancel a timer.
 /**
@@ -687,6 +740,43 @@ rcl_ret_t
 rcl_timer_set_on_reset_callback(
   const rcl_timer_t * timer,
   rcl_event_callback_t on_reset_callback,
+  const void * user_data);
+
+/// Set the callback function called when a time jump reschedules the timer.
+/**
+ * A timer on a `RCL_ROS_TIME` clock moves its next call time when the clock
+ * jumps backward past its last call time, and when ROS time is activated or
+ * deactivated. rcl_timer_get_next_call_time() reflects the change, but the
+ * on reset callback is not called. This callback is called in exactly those
+ * cases, after the new next call time was stored, so that an executor which
+ * keeps its own copy of the next call time can refresh it.
+ *
+ * The callback runs inside the clock's time jump callback, i.e. on the thread
+ * and under any locks of the caller of rcl_set_ros_time_override(),
+ * rcl_enable_ros_time_override() or rcl_disable_ros_time_override(), and must
+ * not block. Schedule changes before the callback is set are not reported.
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | No
+ * Thread-Safe        | No
+ * Uses Atomics       | No
+ * Lock-Free          | Yes
+ *
+ * \param[in] timer The handle to the timer on which to set the callback
+ * \param[in] on_schedule_change_callback The callback, or `NULL` to clear it
+ * \param[in] user_data Given to the callback when called later, may be `NULL`
+ * \return #RCL_RET_OK if successful, or
+ * \return #RCL_RET_INVALID_ARGUMENT if `timer` is `NULL`, or
+ * \return #RCL_RET_TIMER_INVALID if the timer is invalid.
+ */
+RCL_PUBLIC
+RCL_WARN_UNUSED
+rcl_ret_t
+rcl_timer_set_on_schedule_change_callback(
+  const rcl_timer_t * timer,
+  rcl_event_callback_t on_schedule_change_callback,
   const void * user_data);
 
 #ifdef __cplusplus

@@ -1,4 +1,10 @@
-include($ENV{PICO_SDK_PATH}/cmake/preload/toolchains/find_compiler.cmake)
+if(EXISTS "$ENV{PICO_SDK_PATH}/cmake/preload/toolchains/find_compiler.cmake")
+    include($ENV{PICO_SDK_PATH}/cmake/preload/toolchains/find_compiler.cmake)
+elseif(EXISTS "$ENV{PICO_SDK_PATH}/cmake/preload/toolchains/util/find_compiler.cmake")
+    include($ENV{PICO_SDK_PATH}/cmake/preload/toolchains/util/find_compiler.cmake)
+else()
+    message(FATAL_ERROR "Could not find the Pico SDK compiler helper in PICO_SDK_PATH")
+endif()
 
 set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_CROSSCOMPILING 1)

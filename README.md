@@ -82,6 +82,9 @@ pico_enable_stdio_uart(pico_micro_ros_example 1)
 ## How to build the precompiled library
 
 Micro-ROS is precompiled for Raspberry Pi Pico in [`libmicroros`](libmicroros).
+The library currently checked in here was generated from ROS 2 Lyrical sources.
+The Docker commands below use the Kilted builder and would replace it with a Kilted library.
+To regenerate a Lyrical library, use the `lyrical` branch of `micro_ros_setup` with the Pico cross-compilation toolchain.
 If you want to compile it by yourself:
 
 ```bash

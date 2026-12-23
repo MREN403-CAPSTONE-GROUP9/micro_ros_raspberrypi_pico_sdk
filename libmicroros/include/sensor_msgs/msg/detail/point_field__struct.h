@@ -67,6 +67,24 @@ enum
   sensor_msgs__msg__PointField__FLOAT64 = 8
 };
 
+/// Constant 'INT64'.
+enum
+{
+  sensor_msgs__msg__PointField__INT64 = 9
+};
+
+/// Constant 'UINT64'.
+enum
+{
+  sensor_msgs__msg__PointField__UINT64 = 10
+};
+
+/// Constant 'BOOL'.
+enum
+{
+  sensor_msgs__msg__PointField__BOOL = 11
+};
+
 // Include directives for member types
 // Member 'name'
 #include "rosidl_runtime_c/string.h"

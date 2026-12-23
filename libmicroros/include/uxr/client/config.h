@@ -15,10 +15,10 @@
 #ifndef _UXR_CLIENT_CONFIG_H_
 #define _UXR_CLIENT_CONFIG_H_
 
-#define UXR_CLIENT_VERSION_MAJOR 2
-#define UXR_CLIENT_VERSION_MINOR 4
+#define UXR_CLIENT_VERSION_MAJOR 3
+#define UXR_CLIENT_VERSION_MINOR 0
 #define UXR_CLIENT_VERSION_MICRO 2
-#define UXR_CLIENT_VERSION_STR "2.4.2"
+#define UXR_CLIENT_VERSION_STR "3.0.2"
 
 /* #undef UCLIENT_PROFILE_DISCOVERY */
 
@@ -75,7 +75,7 @@
 
 
 // Version checks
-#if UXR_CLIENT_VERSION_MAJOR >= 3
+#if UXR_CLIENT_VERSION_MAJOR >= 4
 #error UCLIENT_HARD_LIVELINESS_CHECK shall be included in session API
 #error MTU must be included in CREATE_CLIENT_Payload properties
 #error Reorder ObjectInfo https://github.com/eProsima/Micro-XRCE-DDS/issues/137

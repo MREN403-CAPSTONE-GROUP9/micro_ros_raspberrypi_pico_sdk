@@ -25,6 +25,7 @@
 #include "rcutils/error_handling.h"
 #include "rcutils/macros.h"
 #include "rcutils/time.h"
+#include "rcutils/types/char_array.h"
 #include "rcutils/types/rcutils_ret.h"
 #include "rcutils/visibility_control.h"
 
@@ -46,8 +47,30 @@ extern "C"
 RCUTILS_PUBLIC
 extern bool g_rcutils_logging_initialized;
 
+/// Initialize the logging allocator.
+/**
+ * This function is called automatically when using the logging macros.
+ * Initialize the logging allocator only if it is not initialized yet.
+ *
+ * <hr>
+ * Attribute          | Adherence
+ * ------------------ | -------------
+ * Allocates Memory   | No
+ * Thread-Safe        | No
+ * Uses Atomics       | No
+ * Lock-Free          | Yes
+ *
+ * \return #RCUTILS_RET_OK if successful initialized, or
+ * \return #RCUTILS_RET_INVALID_ARGUMENT if the allocator is invalid.
+ */
+RCUTILS_PUBLIC
+RCUTILS_WARN_UNUSED
+rcutils_ret_t rcutils_logging_allocator_initialize(
+  const rcutils_allocator_t * allocator);
+
 /// Initialize the logging system using the specified allocator.
 /**
+ * Call rcutils_logging_allocator_initialize() using allocator argument.
  * Initialize the logging system only if it was not in an initialized state.
  *
  * If an invalid allocator is passed, the initialization will fail.
@@ -63,6 +86,7 @@ extern bool g_rcutils_logging_initialized;
  * the output format of messages logged to the console.
  * Available tokens are:
  *   - `file_name`, the full file name of the caller including the path
+ *   - `short_file_name`, the file name of the caller without the path (basename only)
  *   - `function_name`, the function name of the caller
  *   - `line_number`, the line number of the caller
  *   - `message`, the message string after it has been formatted
